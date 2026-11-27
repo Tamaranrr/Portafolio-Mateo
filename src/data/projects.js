@@ -129,7 +129,7 @@ export const projects = [
   },
   {
     id: "p20",
-    filtro: { sub: "quinces", files: "^IMG_(5384|5413|5427|5429|5894|6114)$" },
+    filtro: { sub: "quinces", files: "^IMG_(5384|5413|5427|5429|5894|5984|6114)$" },
     title: "Quince Años: Confeti",
     category: "Eventos",
     client: "Fiesta de 15 años",
