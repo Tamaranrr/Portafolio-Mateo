@@ -1,5 +1,19 @@
 ---
-import { services } from "../data/content.js";
+import { Image } from "astro:assets";
+import { servicios } from "../data/servicios.js";
+import { videos } from "../data/contacto.js";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const imagenes = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/proyectos/**/*.{jpg,jpeg,png,JPG,JPEG,PNG}",
+  { eager: true }
+);
+
+const tarjetas = servicios.map((s) => {
+  const mod = imagenes[`/src/assets/${s.image}`];
+  if (!mod) throw new Error(`[Services.astro] No existe la imagen "${s.image}"`);
+  return { ...s, img: mod.default };
+});
 ---
 
 <section class="services section" id="servicios">
@@ -10,115 +24,207 @@ import { services } from "../data/content.js";
         <h2 class="section-title">Servicios <em>creativos</em></h2>
       </div>
       <p class="lede">
-        De la idea a la pantalla: producción audiovisual completa adaptada
-        a cada marca y formato.
+        Elige lo que tu marca o tu evento necesita. Cada servicio tiene trabajos
+        reales para ver antes de cotizar.
       </p>
     </div>
 
-    <div class="services-list" data-reveal-group>
-      {services.map((s) => (
-        <div class="service-row">
-          <span class="service-index">{s.index}</span>
-          <h3 class="service-title">{s.title}</h3>
-          <p class="service-desc">{s.description}</p>
-          <span class="service-arrow" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-              <path d="M7 17 17 7M7 7h10v10" />
-            </svg>
-          </span>
-        </div>
+    <div class="services-grid" data-reveal-group>
+      {tarjetas.map((s, i) => (
+        <article class="service-card">
+          <a class="service-media" href={`${base}/${s.ejemplos}`} tabindex="-1" aria-hidden="true">
+            <Image src={s.img} alt="" width={800} loading="lazy" />
+            <span class="service-index">{String(i + 1).padStart(2, "0")}</span>
+          </a>
+          <div class="service-body">
+            <h3 class="service-title">{s.title}</h3>
+            <p class="service-desc">{s.description}</p>
+            <ul class="service-list">
+              {s.incluye.map((item) => <li>{item}</li>)}
+            </ul>
+            <div class="service-actions">
+              <a href="#contacto" class="btn btn-solid" data-cotizar={s.cotizar} data-cursor-hover>
+                Cotizar
+              </a>
+              <a href={`${base}/${s.ejemplos}`} class="service-link" data-cursor-hover>
+                Ver ejemplos &rarr;
+              </a>
+            </div>
+          </div>
+        </article>
       ))}
+    </div>
+
+    <div class="service-video" data-reveal>
+      <div>
+        <h3 class="service-title">Video y contenido audiovisual</h3>
+        <p class="service-desc">
+          Piezas en video para presentar tu marca, tu producto o tu evento en redes.
+        </p>
+      </div>
+      <div class="service-actions">
+        <a href="#contacto" class="btn btn-solid" data-cotizar="Video" data-cursor-hover>Cotizar</a>
+        {videos.length > 0 && (
+          <a href="#videos" class="service-link" data-cursor-hover>Ver video &rarr;</a>
+        )}
+      </div>
     </div>
   </div>
 </section>
 
+<script>
+  // "Cotizar" lleva al formulario con el servicio ya elegido
+  document.querySelectorAll<HTMLElement>("[data-cotizar]").forEach((el) => {
+    el.addEventListener("click", () => {
+      const select = document.getElementById("service") as HTMLSelectElement | null;
+      if (select) select.value = el.dataset.cotizar ?? select.value;
+    });
+  });
+</script>
+
 <style>
-  .services-list {
-    border-top: 1px solid var(--line);
-  }
-
-  .service-row {
-    position: relative;
+  .services-grid {
     display: grid;
-    grid-template-columns: 4rem 1fr 1.4fr 3rem;
-    align-items: center;
-    gap: 1.5rem;
-    padding-block: clamp(1.5rem, 3vw, 2.25rem);
-    border-bottom: 1px solid var(--line);
-    transition: background 0.35s var(--ease-out), padding-left 0.35s var(--ease-out);
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.4rem;
   }
 
-  .service-row:hover {
+  .service-card {
+    display: flex;
+    flex-direction: column;
     background: var(--surface);
-    padding-left: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+    transition: border-color 0.35s var(--ease-out);
+  }
+
+  .service-card:hover {
+    border-color: var(--accent);
+  }
+
+  .service-media {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+  }
+
+  .service-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.7s var(--ease-out);
+  }
+
+  .service-card:hover .service-media img {
+    transform: scale(1.05);
   }
 
   .service-index {
+    position: absolute;
+    top: 0.8rem;
+    left: 0.8rem;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(10, 10, 10, 0.75);
+    color: var(--accent);
     font-family: var(--font-display);
-    color: var(--text-faint);
-    font-size: 1rem;
+    font-size: 0.85rem;
+  }
+
+  .service-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.9rem;
+    padding: 1.4rem;
   }
 
   .service-title {
     font-family: var(--font-display);
+    font-weight: 400;
     text-transform: uppercase;
-    font-size: clamp(1.3rem, 2.6vw, 1.9rem);
-    line-height: 1.05;
+    font-size: 1.45rem;
+    line-height: 1.15;
   }
 
   .service-desc {
     color: var(--text-dim);
-    max-width: 46ch;
+    font-size: 0.95rem;
   }
 
-  .service-arrow {
-    justify-self: end;
-    width: 38px;
-    height: 38px;
+  .service-list {
+    display: grid;
+    gap: 0.4rem;
+    font-size: 0.88rem;
+  }
+
+  .service-list li {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    border: 1px solid var(--line);
-    transition: border-color 0.35s var(--ease-out), transform 0.35s var(--ease-out),
-      color 0.35s var(--ease-out);
+    gap: 0.6rem;
   }
 
-  .service-arrow svg {
-    width: 14px;
-    height: 14px;
-  }
-
-  .service-row:hover .service-arrow {
-    border-color: var(--accent);
+  .service-list li::before {
+    content: "+";
     color: var(--accent);
-    transform: rotate(45deg);
   }
 
-  @media (max-width: 760px) {
-    .service-row {
-      grid-template-columns: 2.5rem 1fr;
-      grid-template-areas:
-        "index arrow"
-        "title title"
-        "desc desc";
-      row-gap: 0.6rem;
-    }
+  .service-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.1rem;
+    margin-top: auto;
+    padding-top: 0.6rem;
+  }
 
-    .service-index {
-      grid-area: index;
-    }
+  .service-actions .btn {
+    padding: 0.65rem 1.3rem;
+    font-size: 0.72rem;
+  }
 
-    .service-arrow {
-      grid-area: arrow;
-    }
+  .service-link {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    transition: color 0.3s var(--ease-out);
+  }
 
-    .service-title {
-      grid-area: title;
-    }
+  .service-link:hover {
+    color: var(--accent);
+  }
 
-    .service-desc {
-      grid-area: desc;
+  .service-video {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-top: 1.4rem;
+    padding: clamp(1.4rem, 3vw, 2.25rem);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    background: var(--accent-soft);
+  }
+
+  .service-video .service-desc {
+    margin-top: 0.4rem;
+  }
+
+  .service-video .service-actions {
+    padding-top: 0;
+    margin-top: 0;
+  }
+
+  @media (max-width: 980px) {
+    .services-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .services-grid {
+      grid-template-columns: 1fr;
     }
   }
 </style>
