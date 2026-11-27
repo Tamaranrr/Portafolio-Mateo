@@ -19,6 +19,12 @@ export const categories = [
           "Un accesorio artesanal se compra cuando el cliente ya se imagina llevándolo puesto. Por eso lo fotografiamos sobre piel real y con luz lateral suave: así se ve el brillo de cada semilla, el tejido de la mochila y el color exacto, sin filtros que engañen. Alternamos la prenda puesta, que da escala y actitud, con primeros planos de la trama, los remates y los herrajes, para que se entienda el trabajo hecho a mano y el valor detrás del precio.",
       },
       {
+        slug: "calzado",
+        label: "Calzado",
+        description:
+          "Una bota se elige por la horma, la suela y el acabado. La fotografiamos en pareja, mostrando perfil y frente, sobre piedra, madera o pelo: texturas que acompañan el material y ayudan a imaginar con qué usarla.",
+      },
+      {
         slug: "alimentos",
         label: "Alimentos",
         description:

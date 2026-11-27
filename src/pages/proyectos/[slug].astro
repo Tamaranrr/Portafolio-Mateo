@@ -348,7 +348,8 @@ const pubCoverImages = Object.fromEntries(
       const { sub, files } = proyecto.filtro;
       const pattern = files ? new RegExp(files) : null;
       document.querySelectorAll<HTMLElement>(".cat-photo, .cat-pub").forEach((el) => {
-        const match = pattern ? pattern.test(el.dataset.name ?? "") : el.dataset.subcat === sub;
+        const match =
+          (!sub || el.dataset.subcat === sub) && (!pattern || pattern.test(el.dataset.name ?? ""));
         el.style.display = match ? "" : "none";
       });
 

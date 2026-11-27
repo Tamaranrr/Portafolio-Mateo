@@ -84,6 +84,17 @@ export const projects = [
     image: "proyectos/producto/textiles/_IMG_8270-Editar.jpg",
   },
   {
+    id: "p19",
+    filtro: { sub: "calzado" },
+    title: "Producto: Botas",
+    category: "Producto",
+    client: "Marca de calzado",
+    tags: ["Producto", "Calzado", "Catálogo"],
+    description:
+      "En pareja, mostrando perfil, suela y herrajes, sobre texturas que acompañan el material: la foto responde lo que el comprador preguntaría antes de probárselas.",
+    image: "proyectos/producto/calzado/IMG_3851.jpg",
+  },
+  {
     id: "p11",
     filtro: { files: "^IMG_9(452|490|507)$" },
     title: "Producto: Bebidas Mr. Drinks",
@@ -107,18 +118,29 @@ export const projects = [
   },
   {
     id: "p7",
-    filtro: { sub: "quinces" },
-    title: "Quince Años: Corona y Confeti",
+    filtro: { sub: "quinces", files: "^IMG_0" },
+    title: "Quince Años: Corona y Lila",
     category: "Eventos",
     client: "Fiesta de 15 años",
-    tags: ["Quinceañera", "Retrato", "Edición de momento"],
+    tags: ["Quinceañera", "Retrato", "Decoración"],
     description:
-      "El día en que una niña se convierte, por una noche, en la protagonista de su propia historia: la corona, el orgullo de sus papás mirándola y el confeti cayendo como si el tiempo se detuviera. Guardamos esa inocencia y esa alegría que solo se viven a los quince.",
+      "El vestido, la corona y el salón encendido en lila y dorado. Del retrato en el jardín a la fiesta en la noche, para que esa versión de ella no se olvide nunca.",
     image: "proyectos/eventos/quinces/IMG_0341.jpg",
   },
   {
+    id: "p20",
+    filtro: { sub: "quinces", files: "^IMG_(5384|5413|5427|5429|5894|6114)$" },
+    title: "Quince Años: Confeti",
+    category: "Eventos",
+    client: "Fiesta de 15 años",
+    tags: ["Quinceañera", "Preparación", "Fiesta"],
+    description:
+      "Los nervios mientras se arregla, la mesa de dulces lista y un abrazo bajo la lluvia de confeti: la fiesta contada desde antes de que empiece.",
+    image: "proyectos/eventos/quinces/IMG_5894.jpg",
+  },
+  {
     id: "p9",
-    filtro: { sub: "bodas" },
+    filtro: { sub: "bodas", files: "^_MG_" },
     title: "Boda: Primer Baile",
     category: "Eventos",
     client: "Celebración de boda",
@@ -126,5 +148,16 @@ export const projects = [
     description:
       "Una boda no es una fiesta más: es una promesa. El nervio antes del sí, el abrazo de las dos familias, el primer baile ya como esposos. No fotografiamos el vestido ni el anillo, fotografiamos la certeza de un para siempre que van a querer volver a sentir.",
     image: "proyectos/eventos/bodas/_MG_5470.jpg",
+  },
+  {
+    id: "p21",
+    filtro: { sub: "bodas", files: "^IMG_" },
+    title: "Boda: Rosas Blancas",
+    category: "Eventos",
+    client: "Celebración de boda",
+    tags: ["Boda", "Pareja", "Detalles"],
+    description:
+      "La mesa antes de que lleguen los invitados, el ramo, las argollas y el baile hasta la noche. Los detalles y los abrazos que sostienen el recuerdo de ese día.",
+    image: "proyectos/eventos/bodas/IMG_0126.jpg",
   },
 ];
