@@ -74,13 +74,18 @@ export const categories = [
       },
     ],
   },
-  { slug: "documental", label: "Documental" },
   {
     slug: "retratos",
     label: "Retratos",
     description:
       "Retratos con intención: la luz decide qué se revela y qué se queda en sombra, para que cada persona se vea con carácter propio.",
     subcategories: [
+      {
+        slug: "optica",
+        label: "Óptica Krause",
+        description:
+          "Retrato comercial para vender gafas: la montura es la protagonista y la persona le pone actitud. Primeros planos para ver el modelo y planos abiertos con el aviso de la óptica para que la marca quede en la foto.",
+      },
       {
         slug: "blanco-y-negro",
         label: "Blanco y negro",
@@ -95,5 +100,10 @@ export const categories = [
       },
     ],
   },
-  { slug: "fotografia-detalle", label: "Fotografía a detalle" },
+  {
+    slug: "fotografia-detalle",
+    label: "Fotografía a detalle",
+    description:
+      "Lo que se decide en centímetros: las argollas, el tejido, la salsa cayendo, el pétalo. Primeros planos que hacen sentir la textura y dan ganas de tocar, probar o comprar.",
+  },
 ];

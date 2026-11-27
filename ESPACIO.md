@@ -56,3 +56,6 @@ Se pueden agregar muchas categorías más antes de acercarse a cualquier límite
 Retratos (13 fotos, 2,5 MB), fotografía urbana (8, 2,1 MB) y diseño: marca (16, 1,1 MB),
 publicitarios (23, 1,8 MB) y campaña (6, 1,6 MB). Sitio publicado: 61 MB de 1 GB.
 src/assets: 26 MB. Estas cifras reemplazan las del estado anterior.
+
+Segunda tanda del mismo día: 7 retratos de óptica, 9 primeros planos (copias en fotografia-detalle)
+y portada rotativa. Sitio publicado: 66 MB de 1 GB.

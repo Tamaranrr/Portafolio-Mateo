@@ -56,19 +56,25 @@ export const services = [
 ];
 
 export const clients = [
-  "Estudio Lumen",
-  "Nimbus Tech",
-  "Canal Once",
-  "Aurora Cosmetics",
-  "Loop Festival",
-  "Colectivo Materia",
-  "Cafetería Sur",
-  "Independiente",
+  "SENA",
+  "Frilatto",
+  "Home Solutions",
+  "Óptica Krause",
+  "Mr. Drinks",
+  "Paydeía",
+  "GOK",
+  "Lin Panadería",
+  "Dulce Capricho",
+  "Blade Studio",
+  "Aura Studio",
+  "Vital Blend",
+  "Multiservicios Díaz",
+  "Filir",
 ];
 
 export const stats = [
-  { value: "8+", label: "Años de experiencia" },
-  { value: "120", label: "Proyectos completados" },
-  { value: "45", label: "Clientes y marcas" },
-  { value: "12", label: "Premios y selecciones" },
+  { value: "80+", label: "Fotografías publicadas" },
+  { value: "14", label: "Marcas en el portafolio" },
+  { value: "6", label: "Publicaciones editoriales" },
+  { value: "467", label: "Páginas maquetadas" },
 ];

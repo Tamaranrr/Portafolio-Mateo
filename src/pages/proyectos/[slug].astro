@@ -193,6 +193,10 @@ const pubCoverImages = Object.fromEntries(
             <p>Esta categoría está lista para recibir las fotos y diseños de &ldquo;{category.label}&rdquo;.</p>
           </div>
         )}
+        <div class="cat-cta">
+          <p>¿Quieres algo así para tu empresa?</p>
+          <a href={`${base}/#contacto`} class="btn btn-solid" data-cursor-hover>Cotizar mi proyecto</a>
+        </div>
       </div>
     </section>
   </main>
@@ -727,6 +731,23 @@ const pubCoverImages = Object.fromEntries(
     .cat-gallery {
       column-count: 3;
     }
+  }
+
+  .cat-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin-top: 3rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .cat-cta p {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    font-size: clamp(1.3rem, 3vw, 2rem);
   }
 
   .cat-lightbox {

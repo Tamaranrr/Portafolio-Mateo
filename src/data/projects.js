@@ -6,6 +6,16 @@ export const categories = ["Todos", ...categoryList.map((c) => c.label)];
 
 export const projects = [
   {
+    id: "p18",
+    title: "Campaña Óptica Krause",
+    category: "Retratos",
+    client: "Óptica Krause",
+    tags: ["Retrato comercial", "Moda", "Gafas"],
+    description:
+      "Cabello rojo, fondo oscuro y el aviso de neón encendido: fotos con actitud para que las gafas se quieran usar, no solo mirar en una vitrina.",
+    image: "proyectos/retratos/optica/optica-01.jpg",
+  },
+  {
     id: "p14",
     title: "Retratos: Luz y Carácter",
     category: "Retratos",

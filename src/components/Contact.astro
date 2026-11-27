@@ -1,9 +1,14 @@
 ---
-const socials = [
-  { label: "Instagram", href: "https://instagram.com" },
-  { label: "Vimeo", href: "https://vimeo.com" },
-  { label: "YouTube", href: "https://youtube.com" },
-  { label: "LinkedIn", href: "https://linkedin.com" },
+const email = "Rojaslopezluismateo@gmail.com";
+const services = [
+  "Fotografía de producto",
+  "Cobertura de evento",
+  "Retrato",
+  "Campaña publicitaria",
+  "Identidad de marca",
+  "Diseño editorial",
+  "Video",
+  "Otro",
 ];
 ---
 
@@ -12,24 +17,18 @@ const socials = [
     <div class="contact-intro" data-reveal>
       <p class="eyebrow">Contacto</p>
       <h2 class="section-title">
-        ¿Tienes un <em>proyecto</em><br />en mente?
+        Hagamos que tu <em>marca</em> se vea mejor.
       </h2>
-      <a href="mailto:Rojaslopezluismateo@gmail.com" class="contact-email" data-cursor-hover>
-        Rojaslopezluismateo@gmail.com
+      <p class="contact-lede">
+        Cuéntame qué necesita tu empresa, para cuándo y en qué ciudad, y te
+        respondo con una propuesta.
+      </p>
+      <a href={`mailto:${email}`} class="contact-email" data-cursor-hover>
+        {email}
       </a>
-
-      <ul class="contact-socials">
-        {socials.map((s) => (
-          <li>
-            <a href={s.href} target="_blank" rel="noopener noreferrer" data-cursor-hover>
-              {s.label}
-            </a>
-          </li>
-        ))}
-      </ul>
     </div>
 
-    <form class="contact-form" id="contact-form" data-reveal novalidate>
+    <form class="contact-form" id="contact-form" data-email={email} data-reveal novalidate>
       <div class="field">
         <label for="name">Nombre</label>
         <input type="text" id="name" name="name" required autocomplete="name" />
@@ -37,6 +36,16 @@ const socials = [
       <div class="field">
         <label for="email">Email</label>
         <input type="email" id="email" name="email" required autocomplete="email" />
+      </div>
+      <div class="field">
+        <label for="company">Empresa o marca (opcional)</label>
+        <input type="text" id="company" name="company" autocomplete="organization" />
+      </div>
+      <div class="field">
+        <label for="service">¿Qué necesitas?</label>
+        <select id="service" name="service">
+          {services.map((s) => <option>{s}</option>)}
+        </select>
       </div>
       <div class="field">
         <label for="message">Cuéntame sobre tu proyecto</label>
@@ -56,9 +65,8 @@ const socials = [
 </section>
 
 <script>
-  // Envío del formulario: conecta este handler a tu servicio real
-  // (Formspree, Resend, tu propio backend, etc.) reemplazando el bloque
-  // marcado abajo. Por ahora simula un envío exitoso en el cliente.
+  // El sitio es estático: el formulario arma el correo y lo abre en la app del
+  // visitante. No se muestra "enviado" porque quien envía es la persona.
   const form = document.getElementById("contact-form") as HTMLFormElement | null;
   const note = document.getElementById("form-note");
 
@@ -69,11 +77,23 @@ const socials = [
       return;
     }
 
-    // --- Reemplazar por una llamada real a tu servicio de formularios ---
+    const data = new FormData(form);
+    const value = (key: string) => String(data.get(key) ?? "").trim();
+    const company = value("company");
+    const subject = `${value("service")}: ${company || value("name")}`;
+    const body = [
+      value("message"),
+      "",
+      `Nombre: ${value("name")}`,
+      company ? `Empresa: ${company}` : "",
+      `Email: ${value("email")}`,
+    ].join("\n");
+
+    window.location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
     if (note) {
-      note.textContent = "¡Gracias! Tu mensaje fue recibido. Te responderé pronto.";
+      note.textContent = `Se abrirá tu correo con el mensaje listo: solo presiona enviar. Si no se abre, escribe a ${form.dataset.email}.`;
     }
-    form.reset();
   });
 </script>
 
@@ -84,7 +104,28 @@ const socials = [
     gap: clamp(3rem, 6vw, 5rem);
   }
 
+  .contact-lede {
+    max-width: 40ch;
+    margin-top: 1.25rem;
+    color: var(--text-dim);
+  }
+
+  .field select {
+    background: var(--bg);
+    border: none;
+    border-bottom: 1px solid var(--line-strong);
+    padding-block: 0.7rem;
+    font: inherit;
+    color: var(--text);
+  }
+
+  .field select:focus-visible {
+    border-color: var(--accent);
+  }
+
   .contact-email {
+    max-width: 100%;
+    overflow-wrap: anywhere;
     display: inline-block;
     margin-top: 1.75rem;
     font-family: var(--font-display);

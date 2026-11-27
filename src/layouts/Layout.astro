@@ -7,8 +7,8 @@ interface Props {
 }
 
 const {
-  title = "Mateo · Productor Multimedia",
-  description = "Portafolio de Mateo, productor multimedia especializado en video, fotografía, motion graphics e identidad de marca.",
+  title = "Mateo · Fotógrafo y Productor Multimedia",
+  description = "Portafolio de Mateo, fotógrafo y productor multimedia: producto, eventos, retrato, campañas publicitarias e identidad de marca para empresas.",
 } = Astro.props;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -42,6 +42,8 @@ const lemonMilk = [
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content={new URL(`${base}/images/compartir.jpg`, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
