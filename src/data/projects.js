@@ -1,4 +1,6 @@
 // Proyectos reales del productor. Se agregan uno por uno a medida que llegan las carpetas.
+// "filtro" limita la página que abre la tarjeta a las piezas de ese proyecto
+// (sin filtro se muestra la categoría completa).
 // "image" acepta una URL completa o una ruta relativa dentro de src/assets/ (se optimiza en el build).
 import { categories as categoryList } from "./categories.js";
 
@@ -7,6 +9,7 @@ export const categories = ["Todos", ...categoryList.map((c) => c.label)];
 export const projects = [
   {
     id: "p18",
+    filtro: { sub: "optica" },
     title: "Campaña Óptica Krause",
     category: "Retratos",
     client: "Óptica Krause",
@@ -17,6 +20,7 @@ export const projects = [
   },
   {
     id: "p14",
+    filtro: { sub: "blanco-y-negro" },
     title: "Retratos: Luz y Carácter",
     category: "Retratos",
     client: "Serie de retrato",
@@ -27,6 +31,7 @@ export const projects = [
   },
   {
     id: "p15",
+    filtro: { files: "^frilatto-" },
     title: "Identidad: Frilatto",
     category: "Diseño",
     client: "Frilatto",
@@ -37,6 +42,7 @@ export const projects = [
   },
   {
     id: "p16",
+    filtro: { sub: "campana" },
     title: "Campaña: Home Solutions",
     category: "Diseño",
     client: "Home Solutions",
@@ -57,6 +63,7 @@ export const projects = [
   },
   {
     id: "p13",
+    filtro: { sub: "editoriales" },
     title: "Diseño: Cartillas Técnicas SENA",
     category: "Diseño",
     client: "SENA (Servicio Nacional de Aprendizaje)",
@@ -67,6 +74,7 @@ export const projects = [
   },
   {
     id: "p10",
+    filtro: { sub: "textiles" },
     title: "Producto: Textiles Artesanales",
     category: "Producto",
     client: "Marca de accesorios hechos a mano",
@@ -77,6 +85,7 @@ export const projects = [
   },
   {
     id: "p11",
+    filtro: { files: "^IMG_9(452|490|507)$" },
     title: "Producto: Bebidas Mr. Drinks",
     category: "Producto",
     client: "Mr. Drinks Company Bogotá",
@@ -87,6 +96,7 @@ export const projects = [
   },
   {
     id: "p12",
+    filtro: { sub: "mobiliario" },
     title: "Producto: Mobiliario Tallado",
     category: "Producto",
     client: "Taller de muebles en madera",
@@ -97,6 +107,7 @@ export const projects = [
   },
   {
     id: "p7",
+    filtro: { sub: "quinces" },
     title: "Quince Años: Corona y Confeti",
     category: "Eventos",
     client: "Fiesta de 15 años",
@@ -107,6 +118,7 @@ export const projects = [
   },
   {
     id: "p9",
+    filtro: { sub: "bodas" },
     title: "Boda: Primer Baile",
     category: "Eventos",
     client: "Celebración de boda",

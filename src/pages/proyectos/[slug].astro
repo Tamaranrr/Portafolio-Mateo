@@ -4,6 +4,7 @@ import Layout from "../../layouts/Layout.astro";
 import Footer from "../../components/Footer.astro";
 import { categories } from "../../data/categories.js";
 import { publicaciones } from "../../data/publicaciones.js";
+import { projects } from "../../data/projects.js";
 
 export function getStaticPaths() {
   return categories.map((category) => ({
@@ -24,6 +25,11 @@ const imageModules = import.meta.glob<{ default: ImageMetadata }>(
   "/src/assets/proyectos/**/*.{jpg,jpeg,png,JPG,JPEG,PNG}",
   { eager: true }
 );
+
+// Proyectos de la página de inicio que se pueden abrir por separado aquí
+const catProjects = projects
+  .filter((p) => p.category === category.label && p.filtro)
+  .map(({ id, title, description, filtro }) => ({ id, title, description, filtro }));
 
 const catPubs = publicaciones.filter((p) => p.category === category.slug);
 const pubCovers = new Set(catPubs.map((p) => `/src/assets/${p.cover}`));
@@ -64,11 +70,16 @@ const pubCoverImages = Object.fromEntries(
     <section class="cat-hero section">
       <div class="container">
         <p class="eyebrow" data-reveal>Proyectos</p>
+        <div id="cat-projects" data-projects={JSON.stringify(catProjects)} hidden></div>
         <h1 class="cat-title" data-reveal>{category.label}</h1>
 
         {category.description && (
           <p class="cat-desc" data-reveal>{category.description}</p>
         )}
+
+        <a class="cat-all" id="cat-all" href={`${base}/proyectos/${category.slug}`} data-cursor-hover hidden>
+          Ver todo {category.label} &rarr;
+        </a>
 
         <div class="cat-filters" data-reveal role="tablist" aria-label="Otras categorías de proyectos">
           {categories.map((c) => (
@@ -175,6 +186,7 @@ const pubCoverImages = Object.fromEntries(
               <button
                 class="cat-photo"
                 data-subcat={entry.subcat ?? ""}
+                data-name={entry.path.split("/").pop()?.replace(/\.[^.]+$/, "")}
                 data-cursor-hover
                 aria-label={`Ampliar foto ${i + 1} de ${category.label}`}
               >
@@ -326,6 +338,33 @@ const pubCoverImages = Object.fromEntries(
       }
     });
 
+    // Vista de un solo proyecto: ?proyecto=<id> (enlaces de las tarjetas del inicio)
+    type Proyecto = { id: string; title: string; description: string; filtro: { sub?: string; files?: string } };
+    const proyectoId = new URLSearchParams(location.search).get("proyecto");
+    const proyectos: Proyecto[] = JSON.parse(document.getElementById("cat-projects")?.dataset.projects ?? "[]");
+    const proyecto = proyectos.find((p) => p.id === proyectoId);
+
+    if (proyecto) {
+      const { sub, files } = proyecto.filtro;
+      const pattern = files ? new RegExp(files) : null;
+      document.querySelectorAll<HTMLElement>(".cat-photo, .cat-pub").forEach((el) => {
+        const match = pattern ? pattern.test(el.dataset.name ?? "") : el.dataset.subcat === sub;
+        el.style.display = match ? "" : "none";
+      });
+
+      const title = document.querySelector(".cat-title");
+      const desc = document.querySelector(".cat-desc");
+      if (title) title.textContent = proyecto.title;
+      if (desc) desc.textContent = proyecto.description;
+      document.title = `${proyecto.title} · Mateo`;
+
+      document.querySelectorAll<HTMLElement>(".cat-subfilters, .cat-subdescs").forEach((el) => {
+        el.style.display = "none";
+      });
+      const all = document.getElementById("cat-all");
+      if (all) all.hidden = false;
+    }
+
     const subfilterBtns = document.querySelectorAll<HTMLButtonElement>(".cat-subfilter");
     const subdescs = document.querySelectorAll<HTMLElement>(".cat-subdesc");
     const filterables = document.querySelectorAll<HTMLElement>(".cat-photo, .cat-pub");
@@ -393,6 +432,18 @@ const pubCoverImages = Object.fromEntries(
     margin-top: 1.25rem;
     color: var(--text-dim);
     font-size: 1.02rem;
+  }
+
+  .cat-all {
+    display: inline-block;
+    margin-top: 1.25rem;
+    color: var(--accent);
+    border-bottom: 1px solid var(--accent);
+    font-size: 0.85rem;
+  }
+
+  .cat-all[hidden] {
+    display: none;
   }
 
   .cat-filters {

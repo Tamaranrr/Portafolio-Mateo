@@ -56,7 +56,7 @@ const cardImages = await Promise.all(
     <div class="work-grid" id="work-grid" data-reveal-group>
       {projects.map((p, i) => (
         <a
-          href={`${base}/proyectos/${slugByLabel[p.category] ?? ""}`}
+          href={`${base}/proyectos/${slugByLabel[p.category] ?? ""}${p.filtro ? `?proyecto=${p.id}` : ""}`}
           class="work-card"
           data-cursor-hover
         >

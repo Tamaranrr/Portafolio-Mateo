@@ -1,5 +1,9 @@
 ---
 const year = new Date().getFullYear();
+// Fuera del inicio las secciones no existen en la página: hay que volver a "/"
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const isHome = Astro.url.pathname.replace(/\/$/, "") === base;
+const prefix = isHome ? "" : `${base}/`;
 const links = [
   { href: "#sobre-mi", label: "Sobre mí" },
   { href: "#trabajo", label: "Trabajo" },
@@ -10,15 +14,15 @@ const links = [
 
 <footer class="footer">
   <div class="container footer-inner">
-    <a href="#inicio" class="footer-logo" data-cursor-hover>Mateo<span>.</span></a>
+    <a href={`${prefix}#inicio`} class="footer-logo" data-cursor-hover>Mateo<span>.</span></a>
 
     <nav class="footer-links" aria-label="Enlaces del pie de página">
       {links.map((l) => (
-        <a href={l.href} data-cursor-hover>{l.label}</a>
+        <a href={`${prefix}${l.href}`} data-cursor-hover>{l.label}</a>
       ))}
     </nav>
 
-    <a href="#inicio" class="footer-top" data-cursor-hover aria-label="Volver arriba">
+    <a href="#top" class="footer-top" data-cursor-hover aria-label="Volver arriba">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
         <path d="M12 19V5M5 12l7-7 7 7" />
       </svg>
