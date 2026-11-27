@@ -1,26 +1,8 @@
 // Contenido editable del sitio: testimonios, servicios, clientes y estadísticas.
-// Todo aquí es texto de ejemplo; reemplázalo con la información real del productor.
 
-export const testimonials = [
-  {
-    quote:
-      "Entendió la historia que queríamos contar antes de que termináramos de explicarla. El resultado superó cualquier expectativa.",
-    name: "Camila Reyes",
-    role: "Directora creativa, Estudio Lumen",
-  },
-  {
-    quote:
-      "Profesionalismo absoluto en cada etapa: preproducción, rodaje y entrega. Cumplió tiempos ajustados sin sacrificar calidad.",
-    name: "Daniel Ortiz",
-    role: "Brand Manager, Nimbus Tech",
-  },
-  {
-    quote:
-      "Su ojo para el color y el ritmo narrativo le dan a cada proyecto una identidad propia. Ya es parte fija de nuestro equipo externo.",
-    name: "Valentina Suárez",
-    role: "Productora ejecutiva, Canal Once",
-  },
-];
+// Solo testimonios reales y autorizados. Con la lista vacía, la sección no aparece.
+// Cada uno: { quote: "...", name: "Nombre", role: "Cargo, Empresa" }
+export const testimonials = [];
 
 export const services = [
   {

@@ -1,5 +1,7 @@
 ---
-const email = "Rojaslopezluismateo@gmail.com";
+import { email, redes, whatsappUrl } from "../data/contacto.js";
+
+const perfiles = Object.entries(redes).filter(([, url]) => url);
 const services = [
   "Fotografía de producto",
   "Cobertura de evento",
@@ -26,6 +28,18 @@ const services = [
       <a href={`mailto:${email}`} class="contact-email" data-cursor-hover>
         {email}
       </a>
+      {whatsappUrl && (
+        <a href={whatsappUrl} class="btn btn-solid contact-wa" target="_blank" rel="noopener noreferrer" data-cursor-hover>
+          Escribir por WhatsApp
+        </a>
+      )}
+      {perfiles.length > 0 && (
+        <ul class="contact-socials">
+          {perfiles.map(([label, url]) => (
+            <li><a href={url} target="_blank" rel="noopener noreferrer" data-cursor-hover>{label}</a></li>
+          ))}
+        </ul>
+      )}
     </div>
 
     <form class="contact-form" id="contact-form" data-email={email} data-reveal novalidate>
@@ -102,6 +116,12 @@ const services = [
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: clamp(3rem, 6vw, 5rem);
+  }
+
+  .contact-wa {
+    display: flex;
+    width: fit-content;
+    margin-top: 1.5rem;
   }
 
   .contact-lede {

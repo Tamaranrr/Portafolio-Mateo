@@ -2,6 +2,7 @@
 import { testimonials } from "../data/content.js";
 ---
 
+{testimonials.length > 0 && (
 <section class="testimonials section" id="testimonios">
   <div class="container">
     <div class="section-head" data-reveal>
@@ -50,6 +51,7 @@ import { testimonials } from "../data/content.js";
     </div>
   </div>
 </section>
+)}
 
 <script>
   const track = document.getElementById("testi-track");

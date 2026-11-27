@@ -1,0 +1,67 @@
+---
+import { videos } from "../data/contacto.js";
+
+// Convierte el enlace normal en el enlace para incrustar
+const embed = (url) => {
+  const yt = url.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/);
+  if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}`;
+  const vm = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if (vm) return `https://player.vimeo.com/video/${vm[1]}`;
+  throw new Error(`Enlace de video no reconocido (usa YouTube o Vimeo): ${url}`);
+};
+---
+
+{videos.length > 0 && (
+  <section class="videos section" id="videos">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div>
+          <p class="eyebrow">En movimiento</p>
+          <h2 class="section-title">Video y <em>reel</em></h2>
+        </div>
+      </div>
+      <div class="videos-grid" data-reveal-group>
+        {videos.map((v) => (
+          <figure class:list={["video", { "video--vertical": v.vertical }]}>
+            <iframe
+              src={embed(v.url)}
+              title={v.titulo}
+              loading="lazy"
+              allow="fullscreen; encrypted-media; picture-in-picture"
+              allowfullscreen
+            />
+            <figcaption>{v.titulo}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .videos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .video iframe {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: 4px;
+    background: var(--surface);
+  }
+
+  .video--vertical iframe {
+    aspect-ratio: 9 / 16;
+    max-width: 340px;
+  }
+
+  .video figcaption {
+    margin-top: 0.6rem;
+    color: var(--text-dim);
+    font-size: 0.9rem;
+  }
+</style>
