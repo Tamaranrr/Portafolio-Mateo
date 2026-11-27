@@ -1,6 +1,11 @@
 // Categorías de proyectos del portafolio (usadas en el slider del Hero y en /proyectos/[slug]).
 export const categories = [
-  { slug: "fotografia-urbana", label: "Fotografía urbana" },
+  {
+    slug: "fotografia-urbana",
+    label: "Fotografía urbana",
+    description:
+      "La ciudad y lo que la rodea, esperando la luz precisa: el sol de la tarde encendiendo una torre, un farol que sostiene toda la noche, las nubes recortando un campanario. Encuadres que hacen mirar dos veces lugares por los que se pasa a diario.",
+  },
   {
     slug: "producto",
     label: "Producto",
@@ -49,11 +54,46 @@ export const categories = [
         description:
           "Publicaciones que empiezan en la investigación y terminan en la imprenta. Se define una retícula y una jerarquía tipográfica que ordenan capítulos, figuras y tablas; se diseñan infografías y diagramas que explican un procedimiento técnico de un vistazo, y un sistema visual constante (color, íconos, portada ilustrada) que le da identidad a toda la colección. Estrategia editorial para que un manual denso se lea fácil y den ganas de hojearlo.",
       },
-      { slug: "publicitarios", label: "Publicitarios" },
-      { slug: "campana", label: "Campaña" },
+      {
+        slug: "marca",
+        label: "Marca",
+        description:
+          "Una marca se reconoce antes de leerse. Logotipo, color y tipografía se construyen como un sistema y se prueban donde va a vivir: el aviso de la calle, el vinilo de la pared, la tarjeta y el vaso que el cliente tiene en la mano.",
+      },
+      {
+        slug: "publicitarios",
+        label: "Publicitarios",
+        description:
+          "Menús, volantes, etiquetas y fichas técnicas que ordenan la información para que se decida rápido: producto grande y apetecible, jerarquía clara y precios o datos fáciles de encontrar.",
+      },
+      {
+        slug: "campana",
+        label: "Campaña",
+        description:
+          "Campaña para Home Solutions: un mismo lenguaje de amarillo y negro aplicado a paradero, mupi, avisos, piezas digitales y sticker, para que el servicio se identifique de lejos y se recuerde.",
+      },
     ],
   },
   { slug: "documental", label: "Documental" },
-  { slug: "retratos", label: "Retratos" },
+  {
+    slug: "retratos",
+    label: "Retratos",
+    description:
+      "Retratos con intención: la luz decide qué se revela y qué se queda en sombra, para que cada persona se vea con carácter propio.",
+    subcategories: [
+      {
+        slug: "blanco-y-negro",
+        label: "Blanco y negro",
+        description:
+          "Sin color que distraiga, quedan la mirada, la piel y el gesto. Luz lateral dura, sombras profundas, reflejos y encuadres muy cerrados que convierten un rostro en una emoción.",
+      },
+      {
+        slug: "color",
+        label: "Color",
+        description:
+          "El color cuenta el contexto: la luz cálida de un estudio de sonido, el oficio en las manos o un fondo gráfico que acompaña el perfil.",
+      },
+    ],
+  },
   { slug: "fotografia-detalle", label: "Fotografía a detalle" },
 ];

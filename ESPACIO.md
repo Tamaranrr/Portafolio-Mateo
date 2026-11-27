@@ -50,3 +50,9 @@ Se pueden agregar muchas categorías más antes de acercarse a cualquier límite
 1. Fotos: reescalar a máx. 2400 px antes de meterlas en `src/assets/` (script sharp usado: q80 mozjpeg).
 2. Documentos: NO subir PDF descargable. Rasterizar a páginas JPEG (~105 dpi) en `public/.../lector/<slug>/`.
 3. Nunca subir originales de cámara (5000+ px, 5-15 MB c/u) al repo.
+
+## Lote 2026-11-27
+
+Retratos (13 fotos, 2,5 MB), fotografía urbana (8, 2,1 MB) y diseño: marca (16, 1,1 MB),
+publicitarios (23, 1,8 MB) y campaña (6, 1,6 MB). Sitio publicado: 61 MB de 1 GB.
+src/assets: 26 MB. Estas cifras reemplazan las del estado anterior.

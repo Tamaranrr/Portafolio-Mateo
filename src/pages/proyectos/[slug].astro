@@ -166,7 +166,11 @@ const pubCoverImages = Object.fromEntries(
         )}
 
         {galleryImages.length > 0 ? (
-          <div class="cat-gallery" id="cat-gallery" data-reveal-group>
+          <div
+            class:list={["cat-gallery", { "cat-gallery--color": category.slug === "diseno" }]}
+            id="cat-gallery"
+            data-reveal-group
+          >
             {galleryImages.map((entry, i) => (
               <button
                 class="cat-photo"
@@ -706,6 +710,11 @@ const pubCoverImages = Object.fromEntries(
   .cat-photo:hover img {
     transform: scale(1.03);
     filter: grayscale(0) brightness(1);
+  }
+
+  /* En diseño los colores de marca deben verse fieles, sin el atenuado de las fotos */
+  .cat-gallery--color .cat-photo img {
+    filter: none;
   }
 
   @media (min-width: 640px) {

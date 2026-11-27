@@ -6,6 +6,46 @@ export const categories = ["Todos", ...categoryList.map((c) => c.label)];
 
 export const projects = [
   {
+    id: "p14",
+    title: "Retratos: Luz y Carácter",
+    category: "Retratos",
+    client: "Serie de retrato",
+    tags: ["Retrato", "Blanco y negro", "Iluminación"],
+    description:
+      "Una sola luz, sombras profundas y la cámara muy cerca. El resultado no es una foto de documento: es un rostro que sostiene la mirada y obliga a quedarse un segundo más.",
+    image: "proyectos/retratos/blanco-y-negro/estudio-01.jpg",
+  },
+  {
+    id: "p15",
+    title: "Identidad: Frilatto",
+    category: "Diseño",
+    client: "Frilatto",
+    tags: ["Marca", "Logotipo", "Aplicaciones"],
+    description:
+      "Personaje, logotipo y una paleta de rosa y verde que se mantienen iguales en el aviso, el vaso, la pared y el menú: una heladería que se reconoce desde la acera.",
+    image: "proyectos/diseno/marca/frilatto-05-vaso.jpg",
+  },
+  {
+    id: "p16",
+    title: "Campaña: Home Solutions",
+    category: "Diseño",
+    client: "Home Solutions",
+    tags: ["Campaña", "Publicidad exterior", "Montaje"],
+    description:
+      "Amarillo y negro que se leen desde el otro lado de la calle: paradero, mupi y avisos que muestran de un vistazo qué se repara y a quién llamar.",
+    image: "proyectos/diseno/campana/home-01-paradero.jpg",
+  },
+  {
+    id: "p17",
+    title: "Urbana: Luz de Ciudad",
+    category: "Fotografía urbana",
+    client: "Proyecto personal",
+    tags: ["Arquitectura", "Calle", "Luz natural"],
+    description:
+      "La hora en que el sol vuelve dorada una fachada y deja el resto en sombra. Esperar ese momento convierte un edificio de todos los días en protagonista.",
+    image: "proyectos/fotografia-urbana/01-iglesia.jpg",
+  },
+  {
     id: "p13",
     title: "Diseño: Cartillas Técnicas SENA",
     category: "Diseño",

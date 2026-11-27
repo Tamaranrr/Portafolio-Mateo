@@ -101,7 +101,9 @@ const lemonMilk = [
             }
           });
         },
-        { threshold: 0.15, rootMargin: "0px 0px -60px 0px" }
+        // threshold 0: una galería muy alta (decenas de fotos en celular) nunca
+        // llega a tener el 15% visible y se quedaría en opacity: 0.
+        { threshold: 0, rootMargin: "0px 0px -60px 0px" }
       );
       revealEls.forEach((el) => {
         // Elements already scrolled past (e.g. a fast wheel scroll or an
