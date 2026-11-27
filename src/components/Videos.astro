@@ -7,7 +7,11 @@ const embed = (url) => {
   if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}`;
   const vm = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
   if (vm) return `https://player.vimeo.com/video/${vm[1]}`;
-  throw new Error(`Enlace de video no reconocido (usa YouTube o Vimeo): ${url}`);
+  const ig = url.match(/instagram\.com\/(?:[\w.]+\/)?(?:reel|p)\/([\w-]+)/);
+  if (ig) return `https://www.instagram.com/reel/${ig[1]}/embed`;
+  const tt = url.match(/tiktok\.com\/@[\w.]+\/video\/(\d+)/);
+  if (tt) return `https://www.tiktok.com/embed/v2/${tt[1]}`;
+  throw new Error(`Enlace de video no reconocido: ${url}`);
 };
 ---
 
@@ -22,12 +26,13 @@ const embed = (url) => {
       </div>
       <div class="videos-grid" data-reveal-group>
         {videos.map((v) => (
-          <figure class:list={["video", { "video--vertical": v.vertical }]}>
+          <figure class:list={["video", { "video--vertical": v.vertical || /instagram|tiktok/.test(v.url) }]}>
             <iframe
               src={embed(v.url)}
               title={v.titulo}
               loading="lazy"
               allow="fullscreen; encrypted-media; picture-in-picture"
+              referrerpolicy="strict-origin-when-cross-origin"
               allowfullscreen
             />
             <figcaption>{v.titulo}</figcaption>
@@ -42,6 +47,7 @@ const embed = (url) => {
   .videos-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+    max-width: 960px;
     gap: 1.5rem;
     align-items: start;
   }
