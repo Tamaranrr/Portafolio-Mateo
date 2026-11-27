@@ -49,7 +49,7 @@ const services = [
       </div>
       <div class="field">
         <label for="email">Email</label>
-        <input type="email" id="email" name="email" required autocomplete="email" />
+        <input type="email" id="email" name="email" required autocomplete="email" spellcheck="false" inputmode="email" />
       </div>
       <div class="field">
         <label for="company">Empresa o marca (opcional)</label>
@@ -196,6 +196,11 @@ const services = [
   }
 
   .contact-form {
+    padding: clamp(1.4rem, 3vw, 2.5rem);
+    background: linear-gradient(160deg, var(--surface), var(--bg-alt));
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
     display: flex;
     flex-direction: column;
     gap: 1.4rem;
@@ -227,9 +232,8 @@ const services = [
     transition: border-color 0.3s var(--ease-out);
   }
 
-  .field input:focus,
-  .field textarea:focus {
-    outline: none;
+  .field input:focus-visible,
+  .field textarea:focus-visible {
     border-color: var(--accent);
   }
 

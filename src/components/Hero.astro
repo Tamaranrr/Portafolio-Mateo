@@ -8,198 +8,388 @@ import quince from "../assets/proyectos/eventos/quinces/IMG_0341.jpg";
 import ciudad from "../assets/proyectos/fotografia-urbana/02-brutalismo.jpg";
 import collar from "../assets/proyectos/producto/textiles/_IMG_8270-Editar.jpg";
 
-// Lo más fuerte del portafolio, rotando detrás del título
-const slides = [optica, bebidas, boda, collar, quince, ciudad];
-
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+// Tira de película de la portada: cada foto lleva a su proyecto
+const fotos = [
+  { img: optica, nombre: "Campaña Óptica Krause", href: "proyectos/retratos?proyecto=p18" },
+  { img: bebidas, nombre: "Bebidas Mr. Drinks", href: "proyectos/producto?proyecto=p11" },
+  { img: boda, nombre: "Boda: primer baile", href: "proyectos/eventos?proyecto=p9" },
+  { img: collar, nombre: "Textiles artesanales", href: "proyectos/producto?proyecto=p10" },
+  { img: quince, nombre: "Quince años: corona y lila", href: "proyectos/eventos?proyecto=p7" },
+  { img: ciudad, nombre: "Fotografía urbana", href: "proyectos/fotografia-urbana" },
+];
 ---
 
 <section class="hero" id="inicio">
-  <div class="hero-bg" aria-hidden="true">
-    <div class="hero-slides">
-      {slides.map((img, i) => (
-        <Image
-          src={img}
-          alt=""
-          widths={[640, 1280, 1920]}
-          sizes="100vw"
-          loading={i === 0 ? "eager" : "lazy"}
-          class="hero-slide"
-          style={`animation-delay:${i * 5}s`}
-        />
-      ))}
-    </div>
-    <div class="hero-shade"></div>
-    <div class="hero-glow"></div>
-    <div class="vignette"></div>
+  <div class="hero-photos">
+    {fotos.map((f, i) => (
+      <Image
+        src={f.img}
+        alt={i === 0 ? f.nombre : ""}
+        widths={[640, 1280, 1920]}
+        sizes="100vw"
+        loading={i === 0 ? "eager" : "lazy"}
+        fetchpriority={i === 0 ? "high" : "auto"}
+        class:list={["hero-photo", { "is-active": i === 0 }]}
+      />
+    ))}
   </div>
+  <div class="hero-focus" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
 
   <div class="container hero-inner">
-    <p class="hero-kicker" data-reveal>Fotógrafo y productor multimedia &middot; Para marcas y empresas</p>
+    <p class="eyebrow hero-kicker">Fotógrafo y productor multimedia</p>
 
     <h1 class="hero-title">
-      <span class="line" data-reveal>Historias que</span>
-      <span class="line" data-reveal>se <em>ven</em> y</span>
-      <span class="line" data-reveal>se <em>sienten</em>.</span>
+      <span class="line"><span>Historias que</span></span>
+      <span class="line"><span>se <em>ven</em> y</span></span>
+      <span class="line"><span>se <em>sienten</em>.</span></span>
     </h1>
 
-    <div class="hero-foot" data-reveal>
+    <div class="hero-foot">
       <p class="hero-desc">
-        Soy Mateo, fotógrafo y productor multimedia. Fotografía de producto, eventos, retrato, campañas e identidad de marca para que tu empresa se vea como merece.
+        Soy Mateo. Producto, eventos, retrato, campañas e identidad de marca
+        para que tu empresa se vea como merece.
       </p>
       <div class="hero-actions">
-        <a href="#trabajo" class="btn btn-solid" data-cursor-hover>
-          Ver trabajo
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <a href="#contacto" class="btn btn-solid">Cotizar mi proyecto</a>
+        <a href="#trabajo" class="btn">
+          Ver proyectos
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M7 17 17 7M7 7h10v10" />
           </svg>
         </a>
-        <a href="#contacto" class="btn" data-cursor-hover>Cotizar mi proyecto</a>
       </div>
     </div>
-  </div>
 
-  <div class="hero-marquee" aria-label="Categorías de proyectos">
-    <div class="marquee-track">
-      {[...categories, ...categories].map((c) => (
-        <a href={`${base}/proyectos/${c.slug}`} data-cursor-hover>{c.label}</a>
-      ))}
+    <div class="sheet" id="hero-sheet">
+      <div class="sheet-bar">
+        <a class="sheet-caption" id="hero-caption" href={`${base}/${fotos[0].href}`}>{fotos[0].nombre}</a>
+        <button type="button" class="sheet-pause" id="hero-pause" aria-pressed="false">Pausar</button>
+      </div>
+      <ul class="film">
+        {fotos.map((f, i) => (
+          <li>
+            <button
+              type="button"
+              class="film-frame"
+              aria-label={`Mostrar foto: ${f.nombre}`}
+              aria-pressed={i === 0 ? "true" : "false"}
+              data-nombre={f.nombre}
+              data-href={`${base}/${f.href}`}
+            >
+              <Image src={f.img} alt="" width={220} loading="eager" />
+              <span class="film-progress"></span>
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   </div>
 
-  <a href="#sobre-mi" class="hero-scroll" data-cursor-hover aria-label="Ir a la siguiente sección">
-    <span></span>
-  </a>
+  <nav class="hero-marquee" aria-label="Categorías de proyectos">
+    <div class="marquee-track">
+      {categories.map((c) => (
+        <a href={`${base}/proyectos/${c.slug}`}>{c.label}</a>
+      ))}
+      {categories.map((c) => (
+        <a href={`${base}/proyectos/${c.slug}`} tabindex="-1" aria-hidden="true">{c.label}</a>
+      ))}
+    </div>
+  </nav>
 </section>
+
+<script>
+  const hero = document.getElementById("inicio");
+  const photos = document.querySelectorAll<HTMLImageElement>(".hero-photo");
+  const frames = document.querySelectorAll<HTMLButtonElement>(".film-frame");
+  const caption = document.getElementById("hero-caption") as HTMLAnchorElement | null;
+  const pause = document.getElementById("hero-pause") as HTMLButtonElement | null;
+  let active = 0;
+  let paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const show = (index: number) => {
+    active = index % photos.length;
+    photos.forEach((p, i) => {
+      p.classList.toggle("is-active", i === active);
+      p.alt = i === active ? (frames[i].dataset.nombre ?? "") : "";
+    });
+    frames.forEach((f, i) => f.setAttribute("aria-pressed", String(i === active)));
+    if (caption) {
+      caption.textContent = frames[active].dataset.nombre ?? "";
+      caption.href = frames[active].dataset.href ?? "#trabajo";
+    }
+  };
+
+  const renderPause = () => {
+    hero?.classList.toggle("is-paused", paused);
+    if (!pause) return;
+    pause.textContent = paused ? "Reproducir" : "Pausar";
+    pause.setAttribute("aria-pressed", String(paused));
+  };
+
+  frames.forEach((frame, i) => {
+    frame.addEventListener("click", () => show(i));
+    // La barra dorada marca el tiempo: cuando termina, pasa a la siguiente
+    frame.querySelector(".film-progress")?.addEventListener("animationend", () => show(active + 1));
+  });
+  pause?.addEventListener("click", () => {
+    paused = !paused;
+    renderPause();
+  });
+  renderPause();
+</script>
 
 <style>
   .hero {
     position: relative;
-    min-height: 100svh;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-end;
+    min-height: 100svh;
+    padding-top: 6.5rem;
+    isolation: isolate;
+    /* Las esquinas entran desde fuera: sin esto ensanchan la página en celular */
+    overflow: clip;
+  }
+
+  .hero-photos,
+  .hero-photo {
+    position: absolute;
+    inset: 0;
+  }
+
+  .hero-photos {
+    z-index: -2;
     overflow: hidden;
-    padding-top: 6rem;
   }
 
-  .hero-bg {
+  .hero-photos::after {
+    content: "";
     position: absolute;
     inset: 0;
-    z-index: -1;
-    background: radial-gradient(120% 100% at 15% 0%, #1a1408 0%, #0a0a0a 55%),
-      var(--bg);
+    z-index: 1;
+    background:
+      linear-gradient(0deg, #0a0a0a 0%, rgba(10, 10, 10, 0.72) 32%, transparent 68%),
+      linear-gradient(90deg, rgba(10, 10, 10, 0.66) 0%, transparent 60%),
+      linear-gradient(180deg, rgba(10, 10, 10, 0.55) 0%, transparent 22%),
+      radial-gradient(50rem 36rem at 100% 0%, rgba(211, 163, 73, 0.22), transparent 70%);
   }
 
-  .hero-slides,
-  .hero-slide,
-  .hero-shade {
-    position: absolute;
-    inset: 0;
-  }
-
-  .hero-slide {
+  /* Fundido con acercamiento lento, como un plano de cine */
+  .hero-photo {
     width: 100%;
     height: 100%;
     object-fit: cover;
     opacity: 0;
-    animation: hero-fade 30s linear infinite;
+    transform: scale(1.14);
+    transition: opacity 1.2s var(--ease-in-out), transform 1.2s var(--ease-in-out);
   }
 
-  /* Oscurece la foto para que el texto siempre se lea */
-  .hero-shade {
-    background:
-      linear-gradient(90deg, rgba(10, 10, 10, 0.82) 0%, rgba(10, 10, 10, 0.4) 55%, rgba(10, 10, 10, 0.08) 100%),
-      linear-gradient(180deg, rgba(10, 10, 10, 0.5) 0%, transparent 35%, #0a0a0a 100%);
+  .hero-photo.is-active {
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 1.2s var(--ease-in-out), transform 7s linear;
   }
 
-  @keyframes hero-fade {
-    0% { opacity: 0; transform: scale(1.06); }
-    4% { opacity: 1; }
-    16.6% { opacity: 1; }
-    21% { opacity: 0; transform: scale(1); }
-    100% { opacity: 0; }
-  }
-
-  .hero-glow {
+  /* Esquinas de visor de cámara */
+  .hero-focus span {
     position: absolute;
-    top: -20%;
-    right: -10%;
-    width: 60vw;
-    height: 60vw;
-    max-width: 700px;
-    max-height: 700px;
-    background: radial-gradient(circle, rgba(211, 163, 73, 0.14) 0%, transparent 70%);
-    filter: blur(10px);
+    width: 34px;
+    height: 34px;
+    border: 2px solid var(--accent);
+    animation: focus-in 1.1s var(--ease-out) 0.5s both;
+    pointer-events: none;
   }
 
-  .hero-inner {
-    position: relative;
-    z-index: 1;
+  .hero-focus span:nth-child(1) { top: 5.8rem; left: 1rem; border-width: 2px 0 0 2px; --x: -40px; --y: -40px; }
+  .hero-focus span:nth-child(2) { top: 5.8rem; right: 1rem; border-width: 2px 2px 0 0; --x: 40px; --y: -40px; }
+  .hero-focus span:nth-child(3) { top: 52%; left: 1rem; border-width: 0 0 2px 2px; --x: -40px; --y: 40px; display: none; }
+  .hero-focus span:nth-child(4) { top: 52%; right: 1rem; border-width: 0 2px 2px 0; --x: 40px; --y: 40px; }
+
+  @keyframes focus-in {
+    from { opacity: 0; transform: translate(var(--x), var(--y)); }
+    to { opacity: 1; transform: none; }
   }
 
   .hero-kicker {
-    font-size: 0.8rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    margin-bottom: 1.5rem;
+    animation: rise 0.9s var(--ease-out) 0.15s both;
   }
 
   .hero-title {
+    margin-top: 1rem;
     font-family: var(--font-display);
+    font-weight: 500;
     text-transform: uppercase;
-    font-weight: 400;
-    font-size: clamp(3rem, 10vw, 7.5rem);
-    line-height: 1.04;
+    font-size: clamp(2.8rem, 7.2vw, 6.2rem);
+    line-height: 1.02;
     letter-spacing: var(--display-tracking);
   }
 
   .hero-title .line {
     display: block;
     overflow: hidden;
+    padding-block: 0.04em;
   }
+
+  .hero-title .line > span {
+    display: block;
+    animation: line-up 1.1s var(--ease-out) both;
+  }
+
+  .hero-title .line:nth-child(2) > span { animation-delay: 0.14s; }
+  .hero-title .line:nth-child(3) > span { animation-delay: 0.28s; }
 
   .hero-title em {
     font-style: normal;
     color: var(--accent);
+    text-shadow: 0 0 40px rgba(211, 163, 73, 0.55);
+  }
+
+  @keyframes line-up {
+    from { transform: translateY(110%) rotate(2deg); }
+    to { transform: none; }
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: none; }
   }
 
   .hero-foot {
-    margin-top: clamp(2rem, 5vw, 3.5rem);
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 2.5rem;
-    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-top: 1.4rem;
+    animation: rise 0.9s var(--ease-out) 0.55s both;
   }
 
   .hero-desc {
-    max-width: 40ch;
-    color: var(--text);
-    font-size: 1.02rem;
+    max-width: 42ch;
+    font-size: 1.05rem;
   }
 
   .hero-actions {
     display: flex;
-    gap: 1rem;
     flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+
+  .sheet {
+    margin-top: 2rem;
+    animation: rise 0.9s var(--ease-out) 0.75s both;
+  }
+
+  .sheet-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+  }
+
+  .sheet-caption {
+    padding-block: 0.3rem;
+    color: var(--accent);
+  }
+
+  .sheet-caption:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  .sheet-pause {
+    padding-block: 0.3rem;
+    color: var(--text-dim);
+  }
+
+  .sheet-pause:hover {
+    color: var(--accent);
+  }
+
+  /* Tira de película con perforaciones */
+  .film {
+    --hole: repeating-linear-gradient(90deg, transparent 0 7px, rgba(245, 243, 235, 0.55) 7px 17px, transparent 17px 24px);
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.45rem;
+    padding: 17px 8px;
+    border-radius: 14px;
+    background:
+      var(--hole) 0 5px / 100% 6px no-repeat,
+      var(--hole) 0 calc(100% - 5px) / 100% 6px no-repeat,
+      rgba(0, 0, 0, 0.82);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  }
+
+  .film-frame {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 6px;
+    opacity: 0.55;
+    transition: opacity 0.3s ease, translate 0.35s var(--ease-out), box-shadow 0.3s ease;
+  }
+
+  .film-frame img {
+    width: 100%;
+    height: clamp(44px, 7vw, 78px);
+    object-fit: cover;
+    transition: transform 0.5s var(--ease-out);
+  }
+
+  .film-frame:hover {
+    opacity: 1;
+    translate: 0 -6px;
+  }
+
+  .film-frame:hover img {
+    transform: scale(1.12);
+  }
+
+  .film-frame[aria-pressed="true"] {
+    opacity: 1;
+    box-shadow: 0 0 0 2px var(--accent), 0 8px 22px rgba(211, 163, 73, 0.4);
+  }
+
+  .film-progress {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 4px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .film-frame[aria-pressed="true"] .film-progress {
+    animation: film-progress 5.5s linear forwards;
+  }
+
+  /* Se detiene con el botón o mientras se mira la tira */
+  .hero.is-paused .film-progress,
+  .sheet:hover .film-progress,
+  .sheet:focus-within .film-progress {
+    animation-play-state: paused !important;
+  }
+
+  @keyframes film-progress {
+    to { transform: scaleX(1); }
   }
 
   .hero-marquee {
-    position: relative;
-    margin-top: clamp(3rem, 8vw, 5rem);
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    padding-block: 1.1rem;
+    margin-top: 1.75rem;
+    padding-block: 1rem;
     overflow: hidden;
-    -webkit-mask-image: linear-gradient(
-      90deg,
-      transparent,
-      #000 8%,
-      #000 92%,
-      transparent
-    );
+    border-block: 1px solid var(--line);
+    background: rgba(10, 10, 10, 0.7);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
     mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   }
 
@@ -207,83 +397,72 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     display: flex;
     gap: 3rem;
     width: max-content;
-    animation: marquee 26s linear infinite;
+    animation: marquee 28s linear infinite;
+  }
+
+  .hero-marquee:hover .marquee-track,
+  .hero-marquee:focus-within .marquee-track {
+    animation-play-state: paused;
   }
 
   .marquee-track a {
     font-family: var(--font-display);
     text-transform: uppercase;
     font-size: clamp(1.1rem, 2.4vw, 1.6rem);
-    color: var(--text-faint);
     white-space: nowrap;
-    transition: color 0.3s var(--ease-out);
+    color: var(--text-dim);
+    transition: color 0.3s ease;
+  }
+
+  .marquee-track a::after {
+    content: "✦";
+    margin-left: 3rem;
+    color: var(--accent);
   }
 
   .marquee-track a:hover {
     color: var(--accent);
   }
 
-  .marquee-track a::after {
-    content: "·";
-    margin-left: 3rem;
-    color: var(--accent);
-  }
-
   @keyframes marquee {
-    from {
-      transform: translateX(0);
+    to { transform: translateX(-50%); }
+  }
+
+  @media (max-width: 640px) {
+    .hero {
+      min-height: 0;
+      padding-top: 50svh;
     }
-    to {
-      transform: translateX(-50%);
+
+    .hero-photos {
+      bottom: auto;
+      height: 60svh;
     }
-  }
 
-  .hero-scroll {
-    position: absolute;
-    bottom: 1.75rem;
-    right: var(--gutter);
-    width: 26px;
-    height: 42px;
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    display: none;
-  }
+    .hero-focus span:nth-child(4) {
+      top: 44svh;
+    }
 
-  .hero-scroll span {
-    position: absolute;
-    top: 8px;
-    left: 50%;
-    width: 3px;
-    height: 8px;
-    background: var(--accent);
-    border-radius: 999px;
-    transform: translateX(-50%);
-    animation: scroll-dot 1.8s ease-in-out infinite;
-  }
-
-  @keyframes scroll-dot {
-    0% { opacity: 1; transform: translate(-50%, 0); }
-    70% { opacity: 0; transform: translate(-50%, 16px); }
-    100% { opacity: 0; transform: translate(-50%, 16px); }
-  }
-
-  @media (min-width: 640px) {
-    .hero-scroll {
-      display: block;
+    .film {
+      gap: 0.3rem;
+      padding-inline: 5px;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .hero-slide {
-      animation: none;
+    .hero-photo,
+    .hero-photo.is-active {
+      transform: none;
+      transition: none;
     }
 
-    .hero-slide:first-child {
-      opacity: 1;
-    }
-
+    .hero-focus span,
+    .hero-kicker,
+    .hero-title .line > span,
+    .hero-foot,
+    .sheet,
     .marquee-track,
-    .hero-scroll span {
+    .film-frame[aria-pressed="true"] .film-progress {
       animation: none;
     }
   }

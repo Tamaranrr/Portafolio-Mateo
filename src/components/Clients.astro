@@ -6,7 +6,7 @@ const loop = [...clients, ...clients];
 <section class="clients" aria-label="Marcas y clientes">
   <div class="clients-track">
     {loop.map((name) => (
-      <span>{name}</span>
+      <span translate="no">{name}</span>
     ))}
   </div>
 </section>
@@ -34,6 +34,10 @@ const loop = [...clients, ...clients];
     gap: clamp(2.5rem, 6vw, 4.5rem);
     width: max-content;
     animation: clients-scroll 30s linear infinite;
+  }
+
+  .clients:hover .clients-track {
+    animation-play-state: paused;
   }
 
   .clients-track span {

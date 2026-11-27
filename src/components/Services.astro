@@ -1,7 +1,6 @@
 ---
 import { Image } from "astro:assets";
 import { servicios } from "../data/servicios.js";
-import { videos } from "../data/contacto.js";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const imagenes = import.meta.glob<{ default: ImageMetadata }>(
@@ -9,10 +8,18 @@ const imagenes = import.meta.glob<{ default: ImageMetadata }>(
   { eager: true }
 );
 
-const tarjetas = servicios.map((s) => {
+// Giro de cada foto cuando está atrás en la pila
+const giros = [-9, 7, -5, 10, -11, 5, 8];
+
+const items = servicios.map((s, i) => {
   const mod = imagenes[`/src/assets/${s.image}`];
   if (!mod) throw new Error(`[Services.astro] No existe la imagen "${s.image}"`);
-  return { ...s, img: mod.default };
+  return {
+    ...s,
+    img: mod.default,
+    giro: giros[i % giros.length],
+    href: s.ejemplos.startsWith("#") ? s.ejemplos : `${base}/${s.ejemplos}`,
+  };
 });
 ---
 
@@ -24,55 +31,74 @@ const tarjetas = servicios.map((s) => {
         <h2 class="section-title">Servicios <em>creativos</em></h2>
       </div>
       <p class="lede">
-        Elige lo que tu marca o tu evento necesita. Cada servicio tiene trabajos
-        reales para ver antes de cotizar.
+        Elige lo que tu marca o tu evento necesita y mira cómo se ve.
       </p>
     </div>
 
-    <div class="services-grid" data-reveal-group>
-      {tarjetas.map((s, i) => (
-        <article class="service-card">
-          <a class="service-media" href={`${base}/${s.ejemplos}`} tabindex="-1" aria-hidden="true">
-            <Image src={s.img} alt="" width={800} loading="lazy" />
-            <span class="service-index">{String(i + 1).padStart(2, "0")}</span>
-          </a>
-          <div class="service-body">
-            <h3 class="service-title">{s.title}</h3>
-            <p class="service-desc">{s.description}</p>
-            <ul class="service-list">
-              {s.incluye.map((item) => <li>{item}</li>)}
-            </ul>
-            <div class="service-actions">
-              <a href="#contacto" class="btn btn-solid" data-cotizar={s.cotizar} data-cursor-hover>
-                Cotizar
-              </a>
-              <a href={`${base}/${s.ejemplos}`} class="service-link" data-cursor-hover>
-                Ver ejemplos &rarr;
-              </a>
+    <div class="services-layout">
+      <ul class="services-menu" data-reveal-group>
+        {items.map((s, i) => (
+          <li class:list={["service", { "is-open": i === 0 }]}>
+            <h3>
+              <button
+                type="button"
+                class="service-head"
+                id={`servicio-${i}`}
+                aria-expanded={i === 0 ? "true" : "false"}
+                aria-controls={`servicio-panel-${i}`}
+              >
+                <span class="service-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                <span class="service-name">{s.title}</span>
+                <span class="service-plus" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="service-panel" id={`servicio-panel-${i}`} role="region" aria-labelledby={`servicio-${i}`}>
+              <div class="service-panel-inner">
+                <Image src={s.img} alt="" width={700} loading="lazy" class="service-photo" />
+                <p class="service-desc">{s.description}</p>
+                <ul class="service-tags">
+                  {s.incluye.map((item) => <li>{item}</li>)}
+                </ul>
+                <div class="service-actions">
+                  <a href="#contacto" class="btn btn-solid" data-cotizar={s.cotizar}>Cotizar</a>
+                  <a href={s.href} class="service-link">Ver ejemplos &rarr;</a>
+                </div>
+              </div>
             </div>
-          </div>
-        </article>
-      ))}
-    </div>
+          </li>
+        ))}
+      </ul>
 
-    <div class="service-video" data-reveal>
-      <div>
-        <h3 class="service-title">Video y contenido audiovisual</h3>
-        <p class="service-desc">
-          Piezas en video para presentar tu marca, tu producto o tu evento en redes.
-        </p>
-      </div>
-      <div class="service-actions">
-        <a href="#contacto" class="btn btn-solid" data-cotizar="Video" data-cursor-hover>Cotizar</a>
-        {videos.length > 0 && (
-          <a href="#videos" class="service-link" data-cursor-hover>Ver video &rarr;</a>
-        )}
+      <div class="polaroids" aria-hidden="true">
+        <div class="polaroids-stack">
+          {items.map((s, i) => (
+            <figure class:list={["polaroid", { "is-active": i === 0 }]} style={`--giro:${s.giro}deg`}>
+              <Image src={s.img} alt="" width={800} loading="lazy" />
+              <figcaption>{s.title}</figcaption>
+            </figure>
+          ))}
+        </div>
       </div>
     </div>
   </div>
 </section>
 
 <script>
+  const items = document.querySelectorAll<HTMLElement>(".service");
+  const polaroids = document.querySelectorAll<HTMLElement>(".polaroid");
+
+  const open = (index: number) => {
+    items.forEach((item, i) => {
+      item.classList.toggle("is-open", i === index);
+      item.querySelector(".service-head")?.setAttribute("aria-expanded", String(i === index));
+    });
+    polaroids.forEach((p, i) => p.classList.toggle("is-active", i === index));
+  };
+
+  items.forEach((item, i) =>
+    item.querySelector(".service-head")?.addEventListener("click", () => open(i))
+  );
+
   // "Cotizar" lleva al formulario con el servicio ya elegido
   document.querySelectorAll<HTMLElement>("[data-cotizar]").forEach((el) => {
     el.addEventListener("click", () => {
@@ -83,100 +109,151 @@ const tarjetas = servicios.map((s) => {
 </script>
 
 <style>
-  .services-grid {
+  .services-layout {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.4rem;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: start;
   }
 
-  .service-card {
-    display: flex;
-    flex-direction: column;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    overflow: hidden;
-    transition: border-color 0.35s var(--ease-out);
+  .services-menu {
+    border-top: 1px solid var(--line);
   }
 
-  .service-card:hover {
-    border-color: var(--accent);
+  .service {
+    min-width: 0;
+    border-bottom: 1px solid var(--line);
   }
 
-  .service-media {
-    position: relative;
-    display: block;
-    aspect-ratio: 4 / 3;
-    overflow: hidden;
-  }
-
-  .service-media img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.7s var(--ease-out);
-  }
-
-  .service-card:hover .service-media img {
-    transform: scale(1.05);
-  }
-
-  .service-index {
-    position: absolute;
-    top: 0.8rem;
-    left: 0.8rem;
-    padding: 0.2rem 0.65rem;
-    border-radius: 999px;
-    background: rgba(10, 10, 10, 0.75);
-    color: var(--accent);
-    font-family: var(--font-display);
-    font-size: 0.85rem;
-  }
-
-  .service-body {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    gap: 0.9rem;
-    padding: 1.4rem;
-  }
-
-  .service-title {
-    font-family: var(--font-display);
+  .service h3 {
     font-weight: 400;
+  }
+
+  .service-head {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    width: 100%;
+    padding-block: 1.35rem;
+    text-align: left;
+  }
+
+  .service-num {
+    font-family: var(--font-display);
+    color: var(--text-faint);
+    transition: color 0.3s ease;
+  }
+
+  /* Nombres enormes: se llenan de dorado al elegirlos */
+  .service-name {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-display);
     text-transform: uppercase;
-    font-size: 1.45rem;
+    font-size: clamp(1.35rem, 3vw, 2.4rem);
     line-height: 1.15;
+    color: transparent;
+    background: linear-gradient(90deg, var(--accent) 50%, var(--text) 50%);
+    background-size: 200% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    transition: background-position 0.6s var(--ease-out), translate 0.4s var(--ease-out);
+  }
+
+  .service-head:hover .service-name {
+    translate: 10px 0;
+  }
+
+  .service.is-open .service-name {
+    background-position: 0 0;
+  }
+
+  .service.is-open .service-num,
+  .service-head:hover .service-num {
+    color: var(--accent);
+  }
+
+  .service-plus {
+    position: relative;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    transition: rotate 0.45s var(--ease-out), background 0.3s ease, border-color 0.3s ease;
+  }
+
+  .service-plus::before,
+  .service-plus::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 14px;
+    height: 2px;
+    background: currentColor;
+    translate: -50% -50%;
+  }
+
+  .service-plus::after {
+    rotate: 90deg;
+  }
+
+  .service.is-open .service-plus {
+    rotate: 135deg;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0a0a0a;
+  }
+
+  .service-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows 0.55s var(--ease-out), visibility 0.55s;
+  }
+
+  .service.is-open .service-panel {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+
+  .service-panel-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .service-photo {
+    display: none;
   }
 
   .service-desc {
+    max-width: 52ch;
     color: var(--text-dim);
-    font-size: 0.95rem;
   }
 
-  .service-list {
-    display: grid;
-    gap: 0.4rem;
-    font-size: 0.88rem;
-  }
-
-  .service-list li {
+  .service-tags {
     display: flex;
-    gap: 0.6rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
   }
 
-  .service-list li::before {
-    content: "+";
-    color: var(--accent);
+  .service-tags li {
+    padding: 0.35rem 0.85rem;
+    border: 1px solid rgba(211, 163, 73, 0.5);
+    border-radius: 999px;
+    background: var(--accent-soft);
+    font-size: 0.8rem;
   }
 
   .service-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 1.1rem;
-    margin-top: auto;
-    padding-top: 0.6rem;
+    gap: 1.2rem;
+    padding-block: 1.25rem 1.6rem;
   }
 
   .service-actions .btn {
@@ -187,44 +264,105 @@ const tarjetas = servicios.map((s) => {
   .service-link {
     font-size: 0.85rem;
     color: var(--text-dim);
-    transition: color 0.3s var(--ease-out);
+    transition: color 0.3s ease;
   }
 
   .service-link:hover {
     color: var(--accent);
   }
 
-  .service-video {
+  /* Pila de fotos instantáneas */
+  .polaroids {
+    position: sticky;
+    top: 7rem;
+    padding: 1.5rem;
+  }
+
+  .polaroids-stack {
+    position: relative;
+    aspect-ratio: 4 / 5;
+  }
+
+  .polaroid {
+    position: absolute;
+    inset: 0;
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-    margin-top: 1.4rem;
-    padding: clamp(1.4rem, 3vw, 2.25rem);
-    border: 1px solid var(--accent);
-    border-radius: 4px;
-    background: var(--accent-soft);
+    flex-direction: column;
+    padding: 14px 14px 0;
+    background: #f5f3eb;
+    border-radius: 6px;
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.6);
+    rotate: var(--giro);
+    scale: 0.9;
+    filter: brightness(0.55);
+    transition: rotate 0.6s var(--ease-out), scale 0.6s var(--ease-out), filter 0.4s ease;
   }
 
-  .service-video .service-desc {
-    margin-top: 0.4rem;
+  .polaroid img {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    object-fit: cover;
   }
 
-  .service-video .service-actions {
-    padding-top: 0;
-    margin-top: 0;
+  .polaroid figcaption {
+    padding: 0.9rem 0.25rem;
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    text-align: center;
+    font-size: 1.05rem;
+    color: #17140c;
   }
 
-  @media (max-width: 980px) {
-    .services-grid {
-      grid-template-columns: repeat(2, 1fr);
+  .polaroid.is-active {
+    z-index: 2;
+    rotate: -2deg;
+    scale: 1;
+    filter: none;
+    animation: polaroid-in 0.75s var(--ease-out);
+  }
+
+  @keyframes polaroid-in {
+    0% { translate: 70px -50px; rotate: 14deg; opacity: 0; }
+    100% { translate: 0 0; rotate: -2deg; opacity: 1; }
+  }
+
+  @media (max-width: 860px) {
+    .services-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .polaroids {
+      display: none;
+    }
+
+    .service-photo {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      margin-bottom: 1rem;
+      padding: 8px 8px 28px;
+      background: #f5f3eb;
+      border-radius: 6px;
+    }
+
+    .service-head {
+      gap: 0.8rem;
     }
   }
 
-  @media (max-width: 640px) {
-    .services-grid {
-      grid-template-columns: 1fr;
+  @media (prefers-reduced-motion: reduce) {
+    .service-name,
+    .service-panel,
+    .service-plus,
+    .polaroid {
+      transition: none;
+    }
+
+    .polaroid.is-active {
+      animation: none;
     }
   }
 </style>

@@ -50,7 +50,14 @@ import { testimonials } from "../data/content.js";
     padding: clamp(1.5rem, 3vw, 2.25rem);
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 4px;
+    border-radius: 18px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    transition: translate 0.45s var(--ease-out), border-color 0.35s var(--ease-out);
+  }
+
+  .testi-card:hover {
+    translate: 0 -8px;
+    border-color: var(--accent);
   }
 
   .testi-quote {

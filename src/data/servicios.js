@@ -56,4 +56,13 @@ export const servicios = [
     ejemplos: "proyectos/diseno?proyecto=p13",
     cotizar: "Diseño editorial",
   },
+  {
+    title: "Video y audiovisual",
+    description:
+      "Piezas en video para presentar tu marca, tu producto o tu evento en redes.",
+    incluye: ["Presentación de marca o persona", "Piezas para redes"],
+    image: "proyectos/retratos/color/sonido-03.jpg",
+    ejemplos: "#videos",
+    cotizar: "Video",
+  },
 ];

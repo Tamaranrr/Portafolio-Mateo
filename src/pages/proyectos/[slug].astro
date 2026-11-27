@@ -62,15 +62,15 @@ const pubCoverImages = Object.fromEntries(
         <span class="cat-logo-mark">M.</span>
         <span class="cat-logo-text">Mateo</span>
       </a>
-      <a href={`${base}/#trabajo`} class="btn" data-cursor-hover>&larr; Volver al inicio</a>
+      <a href={`${base}/#trabajo`} class="btn" data-cursor-hover>Volver al inicio</a>
     </div>
   </header>
 
-  <main>
+  <main id="contenido">
     <section class="cat-hero section">
       <div class="container">
-        <p class="eyebrow" data-reveal>Proyectos</p>
         <div id="cat-projects" data-projects={JSON.stringify(catProjects)} hidden></div>
+        <p class="eyebrow" data-reveal>Proyectos</p>
         <h1 class="cat-title" data-reveal>{category.label}</h1>
 
         {category.description && (
@@ -78,7 +78,7 @@ const pubCoverImages = Object.fromEntries(
         )}
 
         <a class="cat-all" id="cat-all" href={`${base}/proyectos/${category.slug}`} data-cursor-hover hidden>
-          Ver todo {category.label} &rarr;
+          Ver todo {category.label}
         </a>
 
         <div class="cat-filters" data-reveal role="tablist" aria-label="Otras categorías de proyectos">
@@ -214,14 +214,14 @@ const pubCoverImages = Object.fromEntries(
   </main>
 
   {galleryImages.length > 0 && (
-    <div class="cat-lightbox" id="cat-lightbox" aria-hidden="true">
+    <div class="cat-lightbox" id="cat-lightbox" role="dialog" aria-modal="true" aria-label="Foto ampliada" aria-hidden="true">
       <div class="cat-lightbox-backdrop" data-lightbox-close></div>
       <button class="cat-lightbox-close" data-lightbox-close aria-label="Cerrar" data-cursor-hover>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
           <path d="M6 6l12 12M18 6 6 18" />
         </svg>
       </button>
-      <img id="cat-lightbox-img" src="" alt="" />
+      <img id="cat-lightbox-img" alt="" />
     </div>
   )}
 
@@ -233,6 +233,9 @@ const pubCoverImages = Object.fromEntries(
     const lightbox = document.getElementById("cat-lightbox");
     const lightboxImg = document.getElementById("cat-lightbox-img") as HTMLImageElement | null;
 
+    let lastFocus: HTMLElement | null = null;
+    const lightboxClose = lightbox?.querySelector<HTMLButtonElement>(".cat-lightbox-close");
+
     const openLightbox = (src: string, alt: string) => {
       if (!lightbox || !lightboxImg) return;
       lightboxImg.src = src;
@@ -240,10 +243,13 @@ const pubCoverImages = Object.fromEntries(
       lightbox.classList.add("is-open");
       lightbox.setAttribute("aria-hidden", "false");
       document.body.style.overflow = "hidden";
+      lastFocus = document.activeElement as HTMLElement | null;
+      setTimeout(() => lightboxClose?.focus(), 60);
     };
 
     const closeLightbox = () => {
-      if (!lightbox) return;
+      if (!lightbox?.classList.contains("is-open")) return;
+      lastFocus?.focus();
       lightbox.classList.remove("is-open");
       lightbox.setAttribute("aria-hidden", "true");
       document.body.style.overflow = "";
@@ -370,9 +376,18 @@ const pubCoverImages = Object.fromEntries(
     const subdescs = document.querySelectorAll<HTMLElement>(".cat-subdesc");
     const filterables = document.querySelectorAll<HTMLElement>(".cat-photo, .cat-pub");
     subfilterBtns.forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.classList.contains("is-active")));
       btn.addEventListener("click", () => {
-        subfilterBtns.forEach((b) => b.classList.remove("is-active"));
+        subfilterBtns.forEach((b) => {
+          b.classList.remove("is-active");
+          b.setAttribute("aria-pressed", "false");
+        });
         btn.classList.add("is-active");
+        btn.setAttribute("aria-pressed", "true");
+        const url = new URL(location.href);
+        if (btn.dataset.subfilter === "todos") url.searchParams.delete("sub");
+        else url.searchParams.set("sub", btn.dataset.subfilter ?? "");
+        history.replaceState(null, "", url);
 
         const filter = btn.dataset.subfilter;
         filterables.forEach((el) => {
@@ -384,6 +399,11 @@ const pubCoverImages = Object.fromEntries(
         });
       });
     });
+
+    const subInicial = new URLSearchParams(location.search).get("sub");
+    if (subInicial) {
+      [...subfilterBtns].find((b) => b.dataset.subfilter === subInicial)?.click();
+    }
 </script>
 
 <style>
@@ -750,7 +770,8 @@ const pubCoverImages = Object.fromEntries(
     width: 100%;
     break-inside: avoid;
     margin-bottom: 1.1rem;
-    border-radius: 4px;
+    border-radius: 14px;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
     overflow: hidden;
     background: var(--surface);
   }
@@ -759,18 +780,11 @@ const pubCoverImages = Object.fromEntries(
     display: block;
     width: 100%;
     height: auto;
-    filter: grayscale(0.35) brightness(0.92);
-    transition: transform 0.6s var(--ease-out), filter 0.4s var(--ease-out);
+    transition: transform 0.6s var(--ease-out);
   }
 
   .cat-photo:hover img {
     transform: scale(1.03);
-    filter: grayscale(0) brightness(1);
-  }
-
-  /* En diseño los colores de marca deben verse fieles, sin el atenuado de las fotos */
-  .cat-gallery--color .cat-photo img {
-    filter: none;
   }
 
   @media (min-width: 640px) {
@@ -803,6 +817,7 @@ const pubCoverImages = Object.fromEntries(
   }
 
   .cat-lightbox {
+    overscroll-behavior: contain;
     position: fixed;
     inset: 0;
     z-index: 300;

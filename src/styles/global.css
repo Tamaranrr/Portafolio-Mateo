@@ -19,7 +19,7 @@
 
   --text: #f5f3eb;
   --text-dim: #a8a69d;
-  --text-faint: #6b6a63;
+  --text-faint: #8f8d84;
 
   --accent: #d3a349;
   --accent-soft: rgba(211, 163, 73, 0.14);
@@ -50,6 +50,7 @@
 }
 
 html {
+  color-scheme: dark;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
@@ -104,6 +105,7 @@ ul {
 
 .section {
   position: relative;
+  isolation: isolate;
   padding-block: clamp(4.5rem, 10vw, 8.5rem);
 }
 
@@ -349,4 +351,61 @@ ul {
 
 body:has(.wa-float) .footer {
   padding-bottom: 4rem;
+}
+
+/* Accesibilidad */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+section[id] {
+  scroll-margin-top: 4.5rem;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 400;
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #0a0a0a;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.btn-solid {
+  box-shadow: 0 8px 24px rgba(211, 163, 73, 0.28);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  [data-reveal],
+  [data-reveal-group] > * {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Las superficies dejan asomar las luces del fondo */
+.nav.is-scrolled {
+  background: rgba(10, 10, 10, 0.78);
 }

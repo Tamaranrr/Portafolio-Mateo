@@ -1,0 +1,337 @@
+---
+// Fondo vivo: luces de color, bokeh, palabra gigante y diafragma de cámara.
+// Cada sección (por su id) tiene sus propios "filtros de luz" y su palabra.
+
+// Hojas del diafragma: 8 líneas tangentes a un octágono central
+const hojas = Array.from({ length: 8 }, (_, i) => {
+  const a = (i * Math.PI) / 4;
+  const b = a + (62 * Math.PI) / 180;
+  return {
+    x1: 100 + 34 * Math.cos(a),
+    y1: 100 + 34 * Math.sin(a),
+    x2: 100 + 94 * Math.cos(b),
+    y2: 100 + 94 * Math.sin(b),
+  };
+});
+---
+
+<div class="bg" id="bg" aria-hidden="true">
+  <span class="bg-light bg-light--1"></span>
+  <span class="bg-light bg-light--2"></span>
+  <span class="bg-light bg-light--3"></span>
+  <span class="bg-leak"></span>
+  <p class="bg-word" id="bg-word">Mateo · Mateo</p>
+  <svg class="bg-iris" id="bg-iris" viewBox="0 0 200 200" fill="none">
+    <circle cx="100" cy="100" r="94" />
+    <circle cx="100" cy="100" r="99" stroke-dasharray="1 6" />
+    {hojas.map((h) => <line x1={h.x1} y1={h.y1} x2={h.x2} y2={h.y2} />)}
+  </svg>
+  <canvas class="bg-bokeh" id="bg-bokeh"></canvas>
+</div>
+
+<button type="button" class="bg-toggle" id="bg-toggle" aria-pressed="false">Pausar fondo</button>
+
+<script>
+  const scenes: Record<string, { colors: [string, string, string]; word: string }> = {
+    inicio: { colors: ["#d3a349", "#c8432f", "#7a3fb0"], word: "Historias" },
+    "sobre-mi": { colors: ["#1f9e96", "#3d52c4", "#d3a349"], word: "Detrás" },
+    trabajo: { colors: ["#e0523a", "#d3a349", "#9a2c6b"], word: "Proyectos" },
+    videos: { colors: ["#7b4be0", "#2670d6", "#e04a8a"], word: "Movimiento" },
+    servicios: { colors: ["#d3a349", "#d6337c", "#e0722f"], word: "Oficio" },
+    testimonios: { colors: ["#17a07a", "#2a8fc4", "#d3a349"], word: "Voces" },
+    contacto: { colors: ["#e0722f", "#d63b5f", "#d3a349"], word: "Hablemos" },
+  };
+
+  const bg = document.getElementById("bg")!;
+  const word = document.getElementById("bg-word")!;
+  const iris = document.getElementById("bg-iris")!;
+  const canvas = document.getElementById("bg-bokeh") as HTMLCanvasElement;
+  const toggle = document.getElementById("bg-toggle") as HTMLButtonElement;
+  const ctx = canvas.getContext("2d")!;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let paused = reduced;
+  try {
+    paused = paused || localStorage.getItem("fondo") === "pausado";
+  } catch {}
+
+  // En las páginas de categoría la palabra gigante es la de la categoría
+  const pageWord = document.querySelector(".cat-title")?.textContent?.trim().split(/[\s:]/)[0];
+
+  /* ---- Bokeh ---- */
+  let sprites: HTMLCanvasElement[] = [];
+  let width = 0;
+  let height = 0;
+  let pointerX = 0;
+  let pointerY = 0;
+
+  const makeSprite = (color: string) => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const g = c.getContext("2d")!;
+    const grad = g.createRadialGradient(64, 64, 0, 64, 64, 62);
+    grad.addColorStop(0, color + "55");
+    grad.addColorStop(0.72, color + "80");
+    grad.addColorStop(0.82, color + "e6");
+    grad.addColorStop(1, color + "00");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 128, 128);
+    return c;
+  };
+
+  const dots = Array.from({ length: window.innerWidth < 640 ? 18 : 38 }, (_, i) => ({
+    x: Math.random(),
+    y: Math.random(),
+    size: 10 + Math.pow(Math.random(), 2) * 86,
+    speed: 0.012 + Math.random() * 0.03,
+    phase: Math.random() * Math.PI * 2,
+    color: i % 3,
+  }));
+
+  const draw = (time: number) => {
+    const t = time / 1000;
+    const scroll = window.scrollY;
+    ctx.clearRect(0, 0, width, height);
+    ctx.globalCompositeOperation = "lighter";
+    for (const d of dots) {
+      // Sube despacio; los grandes se mueven más con el scroll y el puntero
+      const depth = d.size / 96;
+      const y = (((d.y - t * d.speed - (scroll * depth * 0.35) / height) % 1) + 1) % 1;
+      const x = d.x * width + Math.sin(t * 0.35 + d.phase) * 28 + pointerX * depth * 46;
+      ctx.globalAlpha = 0.12 + 0.22 * (0.5 + 0.5 * Math.sin(t * 1.1 + d.phase));
+      ctx.drawImage(sprites[d.color], x - d.size / 2, y * (height + 140) - 70 + pointerY * depth * 30, d.size, d.size);
+    }
+  };
+
+  const resize = () => {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = width;
+    canvas.height = height;
+    if (paused && sprites.length) draw(0);
+  };
+
+  /* ---- Escena según la sección visible ---- */
+  let sectionTop = 0;
+  const setScene = (id: string) => {
+    const scene = scenes[id] ?? scenes.inicio;
+    scene.colors.forEach((c, i) => bg.style.setProperty(`--c${i + 1}`, c));
+    sprites = scene.colors.map(makeSprite);
+    const text = pageWord || scene.word;
+    word.textContent = `${text} · ${text}`;
+    word.classList.remove("is-new");
+    void word.offsetWidth;
+    word.classList.add("is-new");
+    if (paused) draw(0);
+  };
+
+  const onScroll = () => {
+    if (paused) return;
+    word.style.translate = `${-((window.scrollY - sectionTop) * 0.22)}px 0`;
+    iris.style.rotate = `${window.scrollY * 0.08}deg`;
+  };
+
+  const watcher = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        sectionTop = (entry.target as HTMLElement).offsetTop;
+        setScene(entry.target.id);
+        onScroll();
+      });
+    },
+    { rootMargin: "-45% 0px -50% 0px" }
+  );
+
+  /* ---- Pausa ---- */
+  let frame = 0;
+  const loop = (time: number) => {
+    draw(time);
+    frame = requestAnimationFrame(loop);
+  };
+
+  const apply = () => {
+    cancelAnimationFrame(frame);
+    bg.classList.toggle("is-paused", paused);
+    toggle.textContent = paused ? "Animar fondo" : "Pausar fondo";
+    toggle.setAttribute("aria-pressed", String(paused));
+    if (paused) draw(0);
+    else frame = requestAnimationFrame(loop);
+  };
+
+  toggle.addEventListener("click", () => {
+    paused = !paused;
+    try {
+      localStorage.setItem("fondo", paused ? "pausado" : "activo");
+    } catch {}
+    apply();
+  });
+
+  window.addEventListener("resize", resize);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      pointerX = e.clientX / width - 0.5;
+      pointerY = e.clientY / height - 0.5;
+    },
+    { passive: true }
+  );
+
+  setScene("inicio");
+  resize();
+  apply();
+  document.querySelectorAll("section[id]").forEach((s) => watcher.observe(s));
+</script>
+
+<style is:global>
+  /* Registrados como color para que el cambio entre secciones sea un fundido */
+  @property --c1 { syntax: "<color>"; inherits: true; initial-value: #d3a349; }
+  @property --c2 { syntax: "<color>"; inherits: true; initial-value: #c8432f; }
+  @property --c3 { syntax: "<color>"; inherits: true; initial-value: #7a3fb0; }
+
+  .bg {
+    position: fixed;
+    inset: 0;
+    z-index: -3;
+    overflow: hidden;
+    pointer-events: none;
+    transition: --c1 1.4s ease, --c2 1.4s ease, --c3 1.4s ease;
+  }
+
+  .bg-light {
+    position: absolute;
+    width: 90vmax;
+    height: 90vmax;
+    border-radius: 50%;
+    will-change: transform;
+  }
+
+  .bg-light--1 {
+    top: -45vmax;
+    right: -35vmax;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--c1) 42%, transparent), transparent);
+    animation: bg-drift-1 19s ease-in-out infinite alternate;
+  }
+
+  .bg-light--2 {
+    bottom: -50vmax;
+    left: -40vmax;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--c2) 40%, transparent), transparent);
+    animation: bg-drift-2 23s ease-in-out infinite alternate;
+  }
+
+  .bg-light--3 {
+    top: 8vmax;
+    left: 22vw;
+    width: 62vmax;
+    height: 62vmax;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--c3) 30%, transparent), transparent);
+    animation: bg-drift-3 27s ease-in-out infinite alternate;
+  }
+
+  @keyframes bg-drift-1 {
+    to { transform: translate(-30vw, 28vh) scale(1.18); }
+  }
+
+  @keyframes bg-drift-2 {
+    to { transform: translate(34vw, -26vh) scale(0.86); }
+  }
+
+  @keyframes bg-drift-3 {
+    to { transform: translate(-22vw, -14vh) scale(1.35); }
+  }
+
+  /* Fuga de luz que cruza la pantalla, como en película analógica */
+  .bg-leak {
+    position: absolute;
+    top: -20%;
+    bottom: -20%;
+    left: 0;
+    width: 34vw;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c1) 20%, transparent), transparent);
+    transform: translateX(-60vw) skewX(-18deg);
+    animation: bg-leak 13s ease-in-out infinite;
+  }
+
+  @keyframes bg-leak {
+    0%, 45% { transform: translateX(-60vw) skewX(-18deg); }
+    85%, 100% { transform: translateX(140vw) skewX(-18deg); }
+  }
+
+  .bg-word {
+    position: absolute;
+    top: 30%;
+    left: 4vw;
+    white-space: nowrap;
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    font-size: clamp(7rem, 24vw, 22rem);
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1.5px color-mix(in srgb, var(--c1) 34%, transparent);
+  }
+
+  .bg-word.is-new {
+    animation: bg-word-in 1.2s var(--ease-out);
+  }
+
+  @keyframes bg-word-in {
+    from { opacity: 0; transform: translateY(60px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .bg-iris {
+    position: absolute;
+    right: -14vmax;
+    bottom: -14vmax;
+    width: 48vmax;
+    height: 48vmax;
+    stroke: color-mix(in srgb, var(--c1) 45%, transparent);
+    stroke-width: 0.5;
+  }
+
+  .bg-bokeh {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .bg.is-paused *,
+  .bg.is-paused {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .bg-toggle {
+    position: fixed;
+    left: calc(1rem + env(safe-area-inset-left));
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    z-index: 150;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: rgba(10, 10, 10, 0.72);
+    backdrop-filter: blur(8px);
+    font-size: 0.75rem;
+    color: var(--text-dim);
+  }
+
+  .bg-toggle:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bg-light,
+    .bg-leak,
+    .bg-word.is-new {
+      animation: none;
+    }
+
+    .bg {
+      transition: none;
+    }
+  }
+</style>
